@@ -1,91 +1,72 @@
 // DuoTint: per-monitor screen warmth and brightness for GNOME Shell 50.
 //
-// STAGE 1 SPIKE (S1.4). Values are hard-coded to prove the effect works on
-// both screens: the Plugable/DisplayLink screen (DVI-I-1) gets 3000 K at 80%,
-// every other screen is left neutral, and debug outlines are on. Settings,
-// presets and the menu come in Stages 2 and 3.
+// enable() builds, in order: settings -> renderer -> engine -> screen tracker.
+// disable() takes them down in reverse and logs what it removed.
+// GSettings is the single source of truth (PLAN 4.2); there is no menu yet
+// (Stage 3), so for now the tint is driven with `gsettings` (PLAN 6.4).
 
-import Gio from 'gi://Gio';
-
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {multipliers} from './lib/color.js';
-import {DuoTintEffect} from './lib/effect.js';
-import {StageAttachment} from './lib/attach.js';
-import {queryScreens, describeScreen} from './lib/monitors.js';
-
-const SPIKE_CONNECTOR = 'DVI-I-1';
-const SPIKE_KELVIN = 3000;
-const SPIKE_BRIGHTNESS = 0.8;
-const SPIKE_DEBUG_OUTLINES = true;
+import {StageRenderer} from './lib/attach.js';
+import {Debouncer} from './lib/debounce.js';
+import {TintEngine} from './lib/engine.js';
+import {ScreenTracker} from './lib/monitors.js';
 
 export default class DuoTintExtension extends Extension {
     enable() {
         this._logger = this.getLogger();
-        this._cancellable = new Gio.Cancellable();
-        this._generation = 0;
+        this._settings = this.getSettings();
 
-        this._effect = new DuoTintEffect();
-        this._effect.setErrorHandler(e => this._logger.error(`paint-time error: ${e.message}\n${e.stack}`));
-        this._effect.setDebug(SPIKE_DEBUG_OUTLINES);
+        const strategy = this._settings.get_string('effect-strategy');
+        if (strategy === 'per-actor')
+            this._logger.warn('effect-strategy "per-actor" is not implemented; using "stage" (Gate A choice)');
 
-        this._attachment = new StageAttachment(this._effect);
-        this._attachment.attach();
+        this._renderer = new StageRenderer({
+            onError: e => this._logger.error(`paint-time error: ${e.message}\n${e.stack}`),
+        });
+        this._engine = new TintEngine({
+            settings: this._settings, renderer: this._renderer, logger: this._logger,
+        });
+        // Used by the menu's live sliders from Stage 3 (S2.5).
+        this._writes = new Debouncer(250);
 
-        this._monitorsChangedId = Main.layoutManager.connect('monitors-changed',
-            () => this._refreshScreens());
-        this._refreshScreens();
+        this._tracker = new ScreenTracker({logger: this._logger});
+        this._trackerId = this._tracker.connect('screens-changed',
+            (_tracker, screens) => this._engine.setScreens(screens));
 
-        this._logger.log(`enabled (spike): strategy ${this._attachment.strategy}, ` +
-            `tinting ${SPIKE_CONNECTOR} at ${SPIKE_KELVIN} K / ${SPIKE_BRIGHTNESS * 100}%, ` +
-            `outlines ${SPIKE_DEBUG_OUTLINES ? 'on' : 'off'}`);
-    }
+        this._engine.start();
+        this._tracker.start();
 
-    async _refreshScreens() {
-        const generation = ++this._generation;
-        try {
-            const screens = await queryScreens(this._cancellable);
-            // Ignore stale answers and answers that arrive after disable().
-            if (!this._effect || generation !== this._generation)
-                return;
-
-            const neutral = [1, 1, 1];
-            const tinted = multipliers(SPIKE_KELVIN, SPIKE_BRIGHTNESS);
-            this._effect.setScreens(screens.map(s => ({
-                x: s.x, y: s.y, width: s.width, height: s.height,
-                rgb: s.connector === SPIKE_CONNECTOR ? tinted : neutral,
-            })));
-
-            this._logger.log(`screens: ${screens.map(describeScreen).join('; ')}`);
-            if (!screens.some(s => s.connector === SPIKE_CONNECTOR))
-                this._logger.warn(`${SPIKE_CONNECTOR} not found; nothing is tinted`);
-        } catch (e) {
-            if (e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                return;
-            this._logger.error(`could not read the screen list: ${e.message}`);
-        }
+        const s = this._settings;
+        this._logger.log(`enabled: strategy ${this._renderer.strategy}, ` +
+            `tint ${s.get_boolean('enabled') ? 'on' : 'off'}, ${s.get_boolean('linked') ? 'linked' : 'separate'}`);
     }
 
     disable() {
-        this._cancellable?.cancel();
-        this._cancellable = null;
+        // Pending slider writes are flushed, not dropped, so the last value a
+        // user dragged to is kept.
+        const pendingWrites = this._writes?.pending ?? 0;
+        this._writes?.flush();
+        this._writes = null;
 
-        let signals = 0;
-        if (this._monitorsChangedId) {
-            Main.layoutManager.disconnect(this._monitorsChangedId);
-            this._monitorsChangedId = 0;
+        let signals = 0, sources = pendingWrites;
+        if (this._trackerId) {
+            this._tracker.disconnect(this._trackerId);
+            this._trackerId = 0;
             signals++;
         }
+        const t = this._tracker?.destroy() ?? {signals: 0, sources: 0};
+        this._tracker = null;
 
-        const strategy = this._attachment?.strategy;
-        this._attachment?.detach();
-        this._attachment = null;
-        this._effect?.setErrorHandler(null);
-        this._effect = null;
+        const e = this._engine?.destroy() ?? {signals: 0, sources: 0};
+        this._engine = null;
+        this._renderer = null; // the engine detached it
+        this._settings = null;
 
-        this._logger?.log(`disabled: ${strategy} effect removed, unredirect restored, ` +
-            `${signals} signal disconnected, no GLib sources in use`);
+        signals += t.signals + e.signals;
+        sources += t.sources + e.sources;
+        this._logger?.log(`disabled: effect removed, ${signals} signals disconnected, ` +
+            `${sources} main-loop sources removed`);
         this._logger = null;
     }
 }
