@@ -5,5 +5,5 @@
     "shell-version": ["50"],
     "settings-schema": "org.gnome.shell.extensions.duotint",
     "session-modes": ["user", "unlock-dialog"],
-    "version-name": "0.1"
+    "version-name": "1.0"
 }
