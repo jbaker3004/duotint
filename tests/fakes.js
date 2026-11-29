@@ -14,6 +14,8 @@ const SCHEMA_DEFAULTS = {
     'effect-strategy': 'auto',
     'presets': '{"day":{"warmth":6500,"brightness":1.0},"evening":{"warmth":3400,"brightness":0.9},"night":{"warmth":2300,"brightness":0.7}}',
     'show-indicator': true,
+    'schedule-enabled': false,
+    'schedule': '[{"preset":"day","time":"07:00"},{"preset":"evening","time":"19:00"},{"preset":"night","time":"22:30"}]',
 };
 
 export class FakeSettings {

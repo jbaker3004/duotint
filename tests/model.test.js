@@ -289,3 +289,41 @@ test('brighter/dimmer step 5 points and stop at the limits', () => {
     assertEqual(stepBrightness(0.98, +1, 0.2), 1);
     assertClose(stepBrightness(0.22, -1, 0.2), 0.2, 1e-12);
 });
+
+// ---- schedule maths (PLAN 5.5) --------------------------------------------
+
+import {minutesOf, activeScheduleEntry, setScheduleTime} from '../lib/model.js';
+
+test('minutesOf parses HH:MM', () => {
+    assertEqual(minutesOf('00:00'), 0);
+    assertEqual(minutesOf('07:30'), 450);
+    assertEqual(minutesOf('23:59'), 1439);
+});
+
+test('active entry is the latest at or before now', () => {
+    const s = DEFAULT_SCHEDULE;
+    assertEqual(activeScheduleEntry(s, minutesOf('07:00')).preset, 'day', 'exactly at 07:00');
+    assertEqual(activeScheduleEntry(s, minutesOf('12:00')).preset, 'day');
+    assertEqual(activeScheduleEntry(s, minutesOf('19:00')).preset, 'evening');
+    assertEqual(activeScheduleEntry(s, minutesOf('22:29')).preset, 'evening');
+    assertEqual(activeScheduleEntry(s, minutesOf('22:30')).preset, 'night');
+});
+
+test('active entry wraps past midnight', () => {
+    assertEqual(activeScheduleEntry(DEFAULT_SCHEDULE, minutesOf('00:00')).preset, 'night');
+    assertEqual(activeScheduleEntry(DEFAULT_SCHEDULE, minutesOf('06:59')).preset, 'night');
+});
+
+test('active entry works in any input order and with one entry; empty gives null', () => {
+    const shuffled = [DEFAULT_SCHEDULE[2], DEFAULT_SCHEDULE[0], DEFAULT_SCHEDULE[1]];
+    assertEqual(activeScheduleEntry(shuffled, minutesOf('20:00')).preset, 'evening');
+    assertEqual(activeScheduleEntry([{preset: 'night', time: '21:00'}], minutesOf('09:00')).preset, 'night');
+    assertEqual(activeScheduleEntry([], 600), null);
+});
+
+test('setScheduleTime changes one preset time, keeps the rest, stays sorted', () => {
+    const s = setScheduleTime(DEFAULT_SCHEDULE, 'night', '06:00');
+    same(s, [{preset: 'night', time: '06:00'}, {preset: 'day', time: '07:00'}, {preset: 'evening', time: '19:00'}]);
+    same(DEFAULT_SCHEDULE[2], {preset: 'night', time: '22:30'}, 'input not mutated');
+    same(setScheduleTime([], 'day', '08:15'), [{preset: 'day', time: '08:15'}], 'adds a missing preset');
+});
