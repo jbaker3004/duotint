@@ -228,3 +228,64 @@ test('actions never mutate the state they are given', () => {
     withNewScreens(state, [LEFT, RIGHT, {id: 'new', x: 4000, y: 0, width: 10, height: 10}]);
     assertEqual(JSON.stringify(state), before);
 });
+
+// ---- menu and shortcut helpers (PLAN 5.2 slider mapping, 5.4 steps) -------
+
+import {
+    warmthToSlider, sliderToWarmth, brightnessToSlider, sliderToBrightness,
+    formatWarmth, formatBrightness, presetSubtitle, nextPreset, stepWarmth, stepBrightness,
+} from '../lib/model.js';
+
+test('warmth slider: left is 6500 K, right is warmth-min, linear in mireds', () => {
+    assertClose(warmthToSlider(6500, 1000), 0, 1e-12);
+    assertClose(warmthToSlider(1000, 1000), 1, 1e-12);
+    const midK = sliderToWarmth(0.5, 1000);
+    assertClose(mired(midK), (mired(6500) + mired(1000)) / 2, 1e-9);
+    for (const k of [6500, 5000, 3400, 2300, 1000])
+        assertClose(sliderToWarmth(warmthToSlider(k, 1000), 1000), k, 1e-6, `round trip ${k}`);
+    assertClose(warmthToSlider(500, 1900), 1, 1e-12, 'beyond the limit pins to the right');
+    assertClose(warmthToSlider(9000, 1900), 0, 1e-12, 'above neutral pins to the left');
+});
+
+test('brightness slider: left is the floor, right is 100%, linear', () => {
+    assertClose(brightnessToSlider(0.2, 0.2), 0, 1e-12);
+    assertClose(brightnessToSlider(1, 0.2), 1, 1e-12);
+    assertClose(sliderToBrightness(0.5, 0.2), 0.6, 1e-12);
+    assertClose(brightnessToSlider(0.05, 0.2), 0, 1e-12, 'below the floor pins left');
+    assertClose(sliderToBrightness(0, 0.01), 0.10, 1e-12, 'hard floor applies');
+});
+
+test('labels: warmth to the nearest 50 K, brightness to a whole percent', () => {
+    assertEqual(formatWarmth(3412), '3400 K');
+    assertEqual(formatWarmth(3426), '3450 K');
+    assertEqual(formatBrightness(0.899), '90%');
+    assertEqual(formatBrightness(1), '100%');
+});
+
+test('tile subtitle: preset name, Custom, or Off', () => {
+    assertEqual(presetSubtitle({enabled: true, activePreset: 'evening'}), 'Evening');
+    assertEqual(presetSubtitle({enabled: true, activePreset: 'custom'}), 'Custom');
+    assertEqual(presetSubtitle({enabled: false, activePreset: 'night'}), 'Off');
+});
+
+test('next preset cycles Day, Evening, Night, Day; Custom goes to Day', () => {
+    assertEqual(nextPreset('day'), 'evening');
+    assertEqual(nextPreset('evening'), 'night');
+    assertEqual(nextPreset('night'), 'day');
+    assertEqual(nextPreset('custom'), 'day');
+});
+
+test('warmer/cooler step 10 mireds and stop at the limits', () => {
+    assertClose(mired(stepWarmth(3000, +1, 1000)), mired(3000) + 10, 1e-9, 'warmer');
+    assertClose(mired(stepWarmth(3000, -1, 1000)), mired(3000) - 10, 1e-9, 'cooler');
+    assertEqual(stepWarmth(6500, -1, 1000), 6500, 'cooler stops at neutral');
+    assertEqual(stepWarmth(1010, +1, 1000), 1000, 'warmer stops at warmth-min');
+    assertEqual(stepWarmth(400, -1, 1000) >= 1000, true, 'starts from the clamped value');
+});
+
+test('brighter/dimmer step 5 points and stop at the limits', () => {
+    assertClose(stepBrightness(0.8, +1, 0.2), 0.85, 1e-12);
+    assertClose(stepBrightness(0.8, -1, 0.2), 0.75, 1e-12);
+    assertEqual(stepBrightness(0.98, +1, 0.2), 1);
+    assertClose(stepBrightness(0.22, -1, 0.2), 0.2, 1e-12);
+});

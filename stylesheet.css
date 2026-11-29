@@ -1,0 +1,26 @@
+/* DuoTint Quick Settings menu (PLAN 5.1). Builds on GNOME's own .button
+   style, so hover, focus and dark/light themes follow the system. */
+
+.duotint-chips {
+    spacing: 6px;
+}
+
+.duotint-chip {
+    padding: 6px 4px;
+    border-radius: 99px;
+    font-weight: bold;
+    min-width: 0;
+}
+
+.duotint-chip:checked {
+    background-color: -st-accent-color;
+    color: -st-accent-fg-color;
+}
+
+.duotint-slider-item {
+    spacing: 6px;
+}
+
+.duotint-value {
+    font-feature-settings: "tnum";
+}

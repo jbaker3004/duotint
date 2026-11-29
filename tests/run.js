@@ -12,6 +12,7 @@ import './model.test.js';
 import './debounce.test.js';
 import './store.test.js';
 import './engine.test.js';
+import './controller.test.js';
 
 const failed = runAll();
 System.exit(failed > 0 ? 1 : 0);
