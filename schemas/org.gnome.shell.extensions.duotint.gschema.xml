@@ -50,7 +50,7 @@
     <!-- Limits (enforced in TintEngine) -->
     <key name="warmth-min" type="i">
       <range min="1000" max="6500"/>
-      <default>1900</default>
+      <default>1000</default>
       <summary>Warmest allowed value (K)</summary>
       <description>Lowest colour temperature the sliders and engine allow.</description>
     </key>
