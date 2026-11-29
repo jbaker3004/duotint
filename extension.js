@@ -1,10 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 // DuoTint: per-monitor screen warmth and brightness for GNOME Shell 50.
 //
 // enable() builds, in order:
 //   settings -> renderer -> engine -> screen tracker -> controller -> schedule
 //   -> (when not locked) menu and shortcuts
 // disable() takes them down in reverse and logs what it removed.
-// GSettings is the single source of truth (PLAN 4.2).
+// GSettings is the single source of truth.
 
 import Gio from 'gi://Gio';
 
@@ -39,7 +42,7 @@ export default class DuoTintExtension extends Extension {
         this._settings = this.getSettings();
 
         if (this._settings.get_string('effect-strategy') === 'per-actor')
-            this._logger.warn('effect-strategy "per-actor" is not implemented; using "stage" (Gate A choice)');
+            this._logger.warn('effect-strategy "per-actor" is not implemented; using "stage"');
 
         this._renderer = new StageRenderer({
             onError: e => this._logger.error(`paint-time error: ${e.message}\n${e.stack}`),
@@ -114,8 +117,8 @@ export default class DuoTintExtension extends Extension {
     }
 
     // This extension declares "session-modes": ["user", "unlock-dialog"] so
-    // the tint stays on while the screen is locked (the user's choice, PLAN
-    // Q5). Otherwise GNOME would disable it at every lock and the lock screen
+    // the tint stays on while the screen is locked, as a deliberate choice.
+    // Otherwise GNOME would disable it at every lock and the lock screen
     // would be untinted. While locked, only the effect, engine, screen tracker
     // and schedule run; the menu and shortcuts are removed in
     // _syncSessionMode(). disable() is still called on logout and when the

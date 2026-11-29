@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 // Tiny test helpers for pure modules. No external libraries.
 // Test files call test(); tests/run.js runs everything that was registered.
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 // Test doubles for GSettings, GLib timers and the renderer.
 
 const SCHEMA_DEFAULTS = {

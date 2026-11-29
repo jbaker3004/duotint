@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 import {test, assert, assertEqual, assertClose} from './lib.js';
 import {
     DEFAULT_PRESETS, DEFAULT_SCHEDULE, PRESET_NAMES,
@@ -157,7 +160,7 @@ test('targetsEqual tolerates rounding but not real differences', () => {
     assert(!targetsEqual(a, {x: {warmth: 3000, brightness: 0.8}, y: {warmth: 3000, brightness: 0.8}}));
 });
 
-// ---- actions (PLAN 5.2) --------------------------------------------------
+// ---- actions ------------------------------------------------------------
 
 test('preset click when linked: turns on and sets the shared values', () => {
     same(applyPreset(baseState({enabled: false}), 'night', DEFAULT_PRESETS), {
@@ -229,7 +232,7 @@ test('actions never mutate the state they are given', () => {
     assertEqual(JSON.stringify(state), before);
 });
 
-// ---- menu and shortcut helpers (PLAN 5.2 slider mapping, 5.4 steps) -------
+// ---- menu and shortcut helpers -----------------------------------------
 
 import {
     warmthToSlider, sliderToWarmth, brightnessToSlider, sliderToBrightness,
@@ -290,7 +293,7 @@ test('brighter/dimmer step 5 points and stop at the limits', () => {
     assertClose(stepBrightness(0.22, -1, 0.2), 0.2, 1e-12);
 });
 
-// ---- schedule maths (PLAN 5.5) --------------------------------------------
+// ---- schedule maths -----------------------------------------------------
 
 import {minutesOf, activeScheduleEntry, setScheduleTime} from '../lib/model.js';
 

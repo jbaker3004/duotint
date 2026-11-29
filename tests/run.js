@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 // Runs all pure-module tests: gjs -m tests/run.js
 // Exits non-zero if any test fails.
 

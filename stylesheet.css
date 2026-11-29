@@ -1,4 +1,7 @@
-/* DuoTint Quick Settings menu (PLAN 5.1). Builds on GNOME's own .button
+/* SPDX-License-Identifier: GPL-3.0-or-later
+   SPDX-FileCopyrightText: 2026 jbaker3004 */
+
+/* DuoTint Quick Settings menu. Builds on GNOME's own .button
    style, so hover, focus and dark/light themes follow the system. */
 
 .duotint-chips {

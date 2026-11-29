@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 // DuoTint settings window. Runs in its own process, not in GNOME Shell, so it
 // may use GTK and libadwaita but never Clutter, Meta, St or Shell.
 

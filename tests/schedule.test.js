@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 import {test, assert, assertEqual} from './lib.js';
 import {FakeSettings, FakeTimers} from './fakes.js';
 import {Scheduler} from '../lib/schedule.js';
@@ -97,7 +100,7 @@ test('editing the times so a different entry is now active applies it, after the
 });
 
 test('clicking through times in the settings window applies only the final result', () => {
-    // Found in T15: each spin-button click saved the schedule and flipped Day/Night.
+    // Found in testing: each spin-button click saved the schedule and flipped Day/Night.
     const {settings, applied, timers} = setup({}, '17:39');
     assertEqual(JSON.stringify(applied), '["day"]');
     for (const t of ['18:39', '17:39', '17:34', '17:29', '18:29', '17:39']) {

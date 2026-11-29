@@ -1,4 +1,7 @@
-UUID := duotint@local
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 jbaker3004
+
+UUID := duotint@jbaker3004.github.io
 
 .PHONY: schemas test shader-check prefs-check logs pack clean
 
@@ -22,7 +25,7 @@ logs:
 # gnome-extensions pack includes the schema XML, not schemas/gschemas.compiled.
 pack:
 	mkdir -p dist
-	gnome-extensions pack --force --extra-source=lib --extra-source=prefs --out-dir=dist .
+	gnome-extensions pack --force --extra-source=lib --extra-source=prefs --extra-source=LICENSE --out-dir=dist .
 
 clean:
 	rm -rf dist schemas/gschemas.compiled

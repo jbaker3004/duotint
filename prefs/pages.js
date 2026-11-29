@@ -1,4 +1,7 @@
-// DuoTint settings window pages (PLAN 5.3). GTK4 + libadwaita only:
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
+// DuoTint settings window pages. GTK4 + libadwaita only:
 // no Clutter, Meta, St or Shell imports (this runs outside GNOME Shell).
 // Every control reads and writes GSettings; the running extension follows.
 
@@ -442,7 +445,7 @@ export function fillWindow(window, settings, opts = {}) {
     const nightLight = 'nightLight' in opts ? opts.nightLight : nightLightSettings();
 
     const screens = screensPage(handlers, settings, connected);
-    // Night Light warning on the first page too, so it cannot be missed (T17).
+    // Night Light warning on the first page too, so it cannot be missed.
     const banner = new Adw.Banner({
         title: 'GNOME Night Light is on and tints the right screen a second time',
         button_label: 'Open Settings',

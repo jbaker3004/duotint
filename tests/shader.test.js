@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 import {test, assert, assertEqual, assertClose} from './lib.js';
 import {MAX_SCREENS, UNIFORMS, DECLARATIONS, CODE, screenUniformValues} from '../lib/shader.js';
 

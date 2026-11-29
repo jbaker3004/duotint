@@ -1,8 +1,9 @@
 {
-    "uuid": "duotint@local",
+    "uuid": "duotint@jbaker3004.github.io",
     "name": "DuoTint",
-    "description": "Per-monitor screen warmth and brightness, including DisplayLink screens that have no gamma table.",
+    "description": "Warm and dim each monitor separately, or both together, to cut blue light in the evening.\n\nWorks on every screen GNOME draws, including USB DisplayLink displays that Night Light cannot reach.\n\n* Day, Evening and Night presets, plus an optional schedule\n* Separate warmth and brightness sliders for each screen in Quick Settings\n* Keyboard shortcuts you can change",
     "shell-version": ["50"],
+    "url": "https://github.com/jbaker3004/duotint",
     "settings-schema": "org.gnome.shell.extensions.duotint",
     "session-modes": ["user", "unlock-dialog"],
     "version-name": "1.0"

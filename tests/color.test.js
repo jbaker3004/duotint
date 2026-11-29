@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 import {test, assert, assertEqual, assertClose} from './lib.js';
 import {
     NEUTRAL_K, MIN_K, HARD_BRIGHTNESS_MIN,

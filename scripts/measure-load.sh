@@ -1,6 +1,8 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 jbaker3004
 # Samples the CPU use of gnome-shell and DisplayLinkManager once a second for
-# 30 seconds and prints the average for each (PLAN section 9). Read-only.
+# 30 seconds and prints the average for each. Read-only.
 # Usage: sh scripts/measure-load.sh [label]
 set -e
 label="${1:-run}"

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 // Off-screen check of the settings window (make prefs-check). Builds every
 // page against in-memory settings (nothing is written to the real dconf
 // database and no window is shown), then drives a few controls.
@@ -114,7 +117,7 @@ check(labels[2].accelerator === '<Super><Alt>w', 'label follows a changed shortc
 find(window, Adw.ButtonRow, 'Reset shortcuts to defaults')[0].emit('activated');
 check(settings.get_strv('warmer')[0] === '<Super><Alt>Right', 'reset restores shortcuts');
 
-// Advanced and Night Light warning (T17 logic)
+// Advanced and Night Light warning
 check(banner.revealed === false, 'banner hidden while Night Light is off');
 const warnGroup = find(window, Adw.ActionRow, 'GNOME Night Light is on')[0].get_ancestor(Adw.PreferencesGroup);
 check(warnGroup.visible === false, 'Advanced warning hidden while Night Light is off');

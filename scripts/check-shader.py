@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 jbaker3004
 # Compiles the DuoTint shader snippet inside a Cogl-like fragment shader with the
 # real Mesa driver, through a headless (surfaceless) EGL context. Checks both
 # Cogl paths: desktop GL with GLSL 1.40 and GLES 2 with GLSL 1.00.

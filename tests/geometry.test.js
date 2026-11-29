@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 jbaker3004
+
 import {test, assertEqual} from './lib.js';
 import {enlargeForEffects, offscreenTextureRect} from '../lib/geometry.js';
 

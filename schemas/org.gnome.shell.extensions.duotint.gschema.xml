@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     SPDX-FileCopyrightText: 2026 jbaker3004 -->
 <schemalist>
   <schema id="org.gnome.shell.extensions.duotint" path="/org/gnome/shell/extensions/duotint/">
 
@@ -88,7 +90,7 @@
       </choices>
       <default>'auto'</default>
       <summary>Effect attachment strategy</summary>
-      <description>auto, stage or per-actor. auto uses the strategy chosen at Gate A.</description>
+      <description>auto, stage or per-actor. auto uses stage; per-actor is not implemented and falls back to stage.</description>
     </key>
     <key name="debug-outlines" type="b">
       <default>false</default>
