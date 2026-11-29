@@ -6,6 +6,8 @@ import {runAll} from './lib.js';
 
 import './smoke.test.js';
 import './color.test.js';
+import './geometry.test.js';
+import './shader.test.js';
 
 const failed = runAll();
 System.exit(failed > 0 ? 1 : 0);
