@@ -5,6 +5,7 @@ import System from 'system';
 import {runAll} from './lib.js';
 
 import './smoke.test.js';
+import './color.test.js';
 
 const failed = runAll();
 System.exit(failed > 0 ? 1 : 0);
