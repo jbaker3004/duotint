@@ -1,0 +1,10 @@
+// Runs all pure-module tests: gjs -m tests/run.js
+// Exits non-zero if any test fails.
+
+import System from 'system';
+import {runAll} from './lib.js';
+
+import './smoke.test.js';
+
+const failed = runAll();
+System.exit(failed > 0 ? 1 : 0);

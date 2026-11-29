@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.duotint" path="/org/gnome/shell/extensions/duotint/">
+
+    <!-- Master switch and linked mode -->
+    <key name="enabled" type="b">
+      <default>false</default>
+      <summary>Tint enabled</summary>
+      <description>Master on/off. Off removes all tint (multipliers 1, 1, 1).</description>
+    </key>
+    <key name="linked" type="b">
+      <default>true</default>
+      <summary>Link screens</summary>
+      <description>When on, one pair of sliders drives all screens.</description>
+    </key>
+    <key name="linked-warmth" type="i">
+      <default>6500</default>
+      <summary>Shared warmth (K)</summary>
+      <description>Colour temperature in Kelvin used for all screens when linked.</description>
+    </key>
+    <key name="linked-brightness" type="d">
+      <default>1.0</default>
+      <summary>Shared brightness</summary>
+      <description>Brightness factor (0 to 1) used for all screens when linked.</description>
+    </key>
+
+    <!-- Per-screen values and presets (JSON strings, validated in lib/model.js) -->
+    <key name="screens" type="s">
+      <default>'{}'</default>
+      <summary>Per-screen settings</summary>
+      <description>JSON object keyed by screen ID: { "id": { "label": "...", "warmth": 6500, "brightness": 1.0 } }.</description>
+    </key>
+    <key name="active-preset" type="s">
+      <choices>
+        <choice value="day"/>
+        <choice value="evening"/>
+        <choice value="night"/>
+        <choice value="custom"/>
+      </choices>
+      <default>'custom'</default>
+      <summary>Active preset</summary>
+      <description>One of day, evening, night or custom.</description>
+    </key>
+    <key name="presets" type="s">
+      <default><![CDATA['{"day":{"warmth":6500,"brightness":1.0},"evening":{"warmth":3400,"brightness":0.9},"night":{"warmth":2300,"brightness":0.7}}']]></default>
+      <summary>Preset values</summary>
+      <description>JSON object of preset warmth and brightness values.</description>
+    </key>
+
+    <!-- Limits (enforced in TintEngine) -->
+    <key name="warmth-min" type="i">
+      <range min="1000" max="6500"/>
+      <default>1900</default>
+      <summary>Warmest allowed value (K)</summary>
+      <description>Lowest colour temperature the sliders and engine allow.</description>
+    </key>
+    <key name="brightness-floor" type="d">
+      <range min="0.1" max="0.5"/>
+      <default>0.2</default>
+      <summary>Dimmest allowed value</summary>
+      <description>Lowest brightness factor allowed. The engine never goes below 0.10.</description>
+    </key>
+
+    <!-- Schedule -->
+    <key name="schedule-enabled" type="b">
+      <default>false</default>
+      <summary>Timed presets</summary>
+      <description>Switch presets automatically at set times.</description>
+    </key>
+    <key name="schedule" type="s">
+      <default><![CDATA['[{"preset":"day","time":"07:00"},{"preset":"evening","time":"19:00"},{"preset":"night","time":"22:30"}]']]></default>
+      <summary>Schedule</summary>
+      <description>JSON array of { "preset": "...", "time": "HH:MM" } entries.</description>
+    </key>
+    <key name="fade-seconds" type="i">
+      <range min="0" max="600"/>
+      <default>20</default>
+      <summary>Fade length (seconds)</summary>
+      <description>Fade length for schedule changes and preset clicks.</description>
+    </key>
+
+    <!-- Advanced -->
+    <key name="effect-strategy" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="stage"/>
+        <choice value="per-actor"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Effect attachment strategy</summary>
+      <description>auto, stage or per-actor. auto uses the strategy chosen at Gate A.</description>
+    </key>
+    <key name="debug-outlines" type="b">
+      <default>false</default>
+      <summary>Debug outlines</summary>
+      <description>Draw a magenta outline just inside each screen.</description>
+    </key>
+    <key name="show-indicator" type="b">
+      <default>true</default>
+      <summary>Show top-bar icon</summary>
+      <description>Show a small top-bar icon while a tint is active.</description>
+    </key>
+
+    <!-- Keyboard shortcuts -->
+    <key name="toggle-tint" type="as">
+      <default><![CDATA[['<Super><Alt>d']]]></default>
+      <summary>Toggle tint</summary>
+    </key>
+    <key name="next-preset" type="as">
+      <default><![CDATA[['<Super><Alt>p']]]></default>
+      <summary>Next preset</summary>
+    </key>
+    <key name="warmer" type="as">
+      <default><![CDATA[['<Super><Alt>Right']]]></default>
+      <summary>Warmer</summary>
+    </key>
+    <key name="cooler" type="as">
+      <default><![CDATA[['<Super><Alt>Left']]]></default>
+      <summary>Cooler</summary>
+    </key>
+    <key name="brighter" type="as">
+      <default><![CDATA[['<Super><Alt>Up']]]></default>
+      <summary>Brighter</summary>
+    </key>
+    <key name="dimmer" type="as">
+      <default><![CDATA[['<Super><Alt>Down']]]></default>
+      <summary>Dimmer</summary>
+    </key>
+
+  </schema>
+</schemalist>

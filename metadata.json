@@ -1,0 +1,8 @@
+{
+    "uuid": "duotint@local",
+    "name": "DuoTint",
+    "description": "Per-monitor screen warmth and brightness, including DisplayLink screens that have no gamma table.",
+    "shell-version": ["50"],
+    "settings-schema": "org.gnome.shell.extensions.duotint",
+    "version-name": "0.1"
+}
