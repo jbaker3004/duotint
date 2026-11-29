@@ -88,10 +88,26 @@ test('turning the schedule on applies the current preset at once; off stops the 
     assertEqual(timers.count, 0, 'timer removed');
 });
 
-test('editing the times so a different entry is now active applies it', () => {
-    const {settings, applied} = setup({}, '20:00');
+test('editing the times so a different entry is now active applies it, after the edits settle', () => {
+    const {settings, applied, timers} = setup({}, '20:00');
     settings.external('schedule', '[{"preset":"day","time":"07:00"},{"preset":"night","time":"19:30"}]');
+    assertEqual(JSON.stringify(applied), '["evening"]', 'not applied mid-edit');
+    timers.advance(2100, 100);
     assertEqual(JSON.stringify(applied), '["evening","night"]');
+});
+
+test('clicking through times in the settings window applies only the final result', () => {
+    // Found in T15: each spin-button click saved the schedule and flipped Day/Night.
+    const {settings, applied, timers} = setup({}, '17:39');
+    assertEqual(JSON.stringify(applied), '["day"]');
+    for (const t of ['18:39', '17:39', '17:34', '17:29', '18:29', '17:39']) {
+        settings.external('schedule', JSON.stringify([
+            {preset: 'day', time: '07:00'}, {preset: 'night', time: t}, {preset: 'evening', time: '19:00'}]));
+        timers.advance(300, 100);
+    }
+    assertEqual(JSON.stringify(applied), '["day"]', 'nothing applied while clicking');
+    timers.advance(2100, 100);
+    assertEqual(JSON.stringify(applied), '["day","night"]', 'only the final time counts');
 });
 
 test('malformed schedule JSON falls back to the default schedule', () => {
@@ -107,4 +123,12 @@ test('destroy removes the timer and the resume subscription', () => {
     assertEqual(t.settings.handlerCount, 0);
     assertEqual(summary.sources, 1);
     assertEqual(summary.signals, 2);
+});
+
+test('destroy also removes a pending edit check', () => {
+    const t = setup({}, '12:00');
+    t.settings.external('schedule', '[]');
+    const summary = t.scheduler.destroy();
+    assertEqual(t.timers.count, 0);
+    assertEqual(summary.sources, 2);
 });
