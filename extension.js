@@ -13,6 +13,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {StageRenderer} from './lib/attach.js';
 import {Controller} from './lib/controller.js';
+import {EFFECT_API} from './lib/effect.js';
 import {TintEngine} from './lib/engine.js';
 import {ScreenTracker} from './lib/monitors.js';
 import {DuoTintIndicator} from './lib/quickSettings.js';
@@ -74,7 +75,7 @@ export default class DuoTintExtension extends Extension {
         this._syncSessionMode();
 
         const s = this._settings;
-        this._logger.log(`enabled: strategy ${this._renderer.strategy}, ` +
+        this._logger.log(`enabled: strategy ${this._renderer.strategy} via ${EFFECT_API}, ` +
             `tint ${s.get_boolean('enabled') ? 'on' : 'off'}, ${s.get_boolean('linked') ? 'linked' : 'separate'}, ` +
             `schedule ${s.get_boolean('schedule-enabled') ? 'on' : 'off'}`);
     }
